@@ -48,8 +48,8 @@ conversations, prompts and files are not sent.
 
 The server does not store the requests themselves. It keeps a usage record of
 each call: the account, the tool, the time and the rows returned, for limits,
-billing and misuse detection. Where a plan has a monthly company limit, it
-also notes which companies your organization opens each month. The
+billing and misuse detection. For the same purposes it notes which companies
+your organization opens each month. The
 [privacy policy](https://miningdataapi.com/privacy) describes what is kept and
 for how long.
 
