@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Every plan reads every company: a search across companies returns rows on every account, with every field. The skill no longer describes headlines, screens, the sample month or a monthly number of companies.
+- Free plan: the records are given once, and a list is served as its first rows with the number that match (`beyond.rows`). Claude says how many rows exist and does not ask for another page; when the records are used (`budget_exhausted` with `refills: false`) it says so and stops calling data tools.
+- The link to the filing (`source_url`) is on accounts that include it. Where `locked` names it, Claude cites the record id and says which plan carries the link.
+- New error `free_plan_full_today`: a new free organization that has to wait until 00:00 UTC; nothing was used.
+
 ## 1.4.0
 
 - Four datasets: the skill, the commands and the listing describe financings and technical reports beside drill results and financial statements, on every plan.
