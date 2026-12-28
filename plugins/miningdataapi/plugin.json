@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "miningdataapi",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Mining Data API: drill results, financial statements, financings and technical reports extracted from the public filings of listed mining companies. Read-only; sign in with your Mining Data API account.",
   "author": {
     "name": "Mining Data API",
@@ -64,7 +64,7 @@
               "description": "Screen recent drill intercepts for a commodity",
               "prompt": "Show me the best gold drill intercepts released in the last 30 days.",
               "tools_triggered": "describe_filters, resolve_options, search_drill_results",
-              "expected_behavior": "Resolves gold to AU, searches drill results with primary_commodity AU released in the last 30 days sorted by release date and ranks them on best_intercept with hole, length and grade per row and the record id for each. If the account cannot run a commodity screen, the search returns a count under beyond.universe instead of rows; the assistant says so and lists the recent flow by best_intercept instead."
+              "expected_behavior": "Resolves gold to AU, searches drill results with primary_commodity AU released in the last 30 days sorted by release date and ranks them on best_intercept with hole, length and grade per row and the record id for each. On an account that is served the first rows of a list, the search returns those rows with the number that match under beyond.rows; the assistant says so and ranks the rows it has."
             },
             {
               "description": "Financial statements for a ticker",

@@ -34,11 +34,11 @@ You sign in with your Mining Data API account in the browser, through OAuth.
 No API key is needed. In Claude Code, run `/mcp`, choose `miningdataapi` and
 sign in; `claude mcp logout miningdataapi` forgets the token.
 
-Every plan can connect, and what a tool returns follows the plan. On the free
-plan a question that names a company is answered with current data, for five
-different companies a month; a question across companies is answered from a
-fixed sample month, April 2026, and the answer says so. When something needs
-a different plan, the result says so.
+Every plan can connect and reads every company. The plan decides how many
+records Claude can fetch and whether a record carries the link to its filing.
+On the free plan the records are given once and a list shows its first rows
+with a count of the rest. When something needs a different plan, the result
+says so.
 
 ## What it sends and keeps
 
@@ -48,8 +48,8 @@ conversations, prompts and files are not sent.
 
 The server does not store the requests themselves. It keeps a usage record of
 each call: the account, the tool, the time and the rows returned, for limits,
-billing and misuse detection. To apply monthly company limits, it notes which
-companies your organization opens each month. The
+billing and misuse detection. For the same purposes it notes which companies
+your organization opens each month. The
 [privacy policy](https://miningdataapi.com/privacy) describes what is kept and
 for how long.
 
@@ -66,7 +66,10 @@ for how long.
   it.
 - **`budget_exhausted`, `company_cap_reached` or `daily_records_cap`.** A limit
   of your plan is reached. Ask how much of your quota you have used to see what
-  is left and when it resets.
+  is left and when it resets. The free plan's records are given once and do
+  not reset.
+- **`free_plan_full_today`.** The free plan opens for a limited number of new
+  organizations a day. Nothing was used; it opens at 00:00 UTC.
 - **To revoke access**, use the AI plugins section of the Mining Data API
   portal, or remove the plugin.
 

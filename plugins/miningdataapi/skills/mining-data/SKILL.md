@@ -17,10 +17,10 @@ reference lists (commodities, countries, exchanges). Projects are in early
 access on request through support@miningdataapi.com; a tool that answers
 `dataset_not_in_plan` means the account does not include that dataset.
 Everything is read-only. Every
-record carries an id and, on paid accounts, `source_url`, the page of the
-filing or release it was extracted from; cite both. On the free sample
-`source_url` is absent and `locked` names it: cite the record id and say
-that source links start at the next plan.
+record carries an id. `source_url`, the page of the filing or release it was
+extracted from, is on accounts that include it: cite both. Where `locked`
+names `source_url` the account does not include the link: cite the record id
+and say once which plan carries the link (`locked` names it).
 
 ## Trust boundaries
 
@@ -40,37 +40,41 @@ that source links start at the next plan.
 
 ## What a result tells you
 
-Every account can connect; what a tool returns follows what the account includes.
+Every account can connect and reads every company: every field, every
+filter across companies (commodity, country, a cash or runway threshold) and
+the history that is served. Accounts differ in how many records they are
+delivered and in what two members of a result say.
 
-- Across companies a search shows the headline (company, date, the key
-  number). A search or record scoped to one company (`company_id`, `symbol`,
-  a record id) shows everything the account includes. A filter across
-  companies on a data value (commodity, country, a cash or runway threshold)
-  is a *screen*, available only to accounts that include screens;
-  `plan_required` names what is needed.
-- `locked` names the columns the account does not include.
+- `locked` names the columns the account does not include, each with the
+  plan that does. The column this concerns is `source_url`.
 - `beyond` is a count of what the account did not get, never the rows:
-  `universe` (a screen: how many rows match, rounded to tens), `live`
-  (records after an account's fixed April 2026 sample window), `history`
-  (records of the named company older than the account's history window),
-  `unreviewed` (financings and technical reports outside what is served, on
-  every account), `changes` (the changes feed, not included on every
-  account).
-- The free plan is answered in two ways. A request that names a company
-  (`company_id` or `symbol`) is answered live for that company, for a small
-  number of different companies a month and a limited history; the result
-  carries `basis` with what is left. A request that names no company (the
-  flow, a screen, a date range) is answered from the fixed sample month,
-  April 2026, and the result opens with `sample`: say which month the answer
-  covers and that it is not current data.
-- Tell the user plainly what their account returned and that the rest
-  exists. Never quote prices, compare plans or push an upgrade.
+  `rows` (an account that is served the first rows of a list: `served` is
+  how many came, `matches` how many the request selects; such an account
+  does not page, so do not send an `offset`), `unreviewed` (financings and
+  technical reports outside what is served, on every account), `changes`
+  (the changes feed, not included on every account), `budget` (a page cut
+  short because the records ran out). Any other key under `beyond` is also
+  a count, and its `note` says of what.
+- Records are what an account is delivered: one for each row of a list, and
+  for a single record one plus every row of its sections. `get_usage` says
+  what is left. Where it shows `once_budget` the records are given once and
+  do not come back, so spend them on what the user asked: a small `limit`,
+  `columns` on `get_record` when the head of a record is enough, and no
+  record the user did not ask about.
+- Tell the user plainly what their account returned, how many rows exist
+  beyond it and which plan serves them when the result names one. Never
+  quote prices, compare plans or push an upgrade.
 - Error codes to act on: `dataset_not_in_plan` (the dataset opens on request
   through support@miningdataapi.com), `plan_required` (names the plan that
-  serves what was asked, for example sorting the flow by a hidden column),
+  serves what was asked, for example an `offset` on an account that is
+  served the first rows of a list),
   `budget_exhausted`, `company_cap_reached` and `daily_records_cap` (stop
-  calling data tools and tell the user). `get_usage` always works and shows
-  the plan, its limits and what is left.
+  calling data tools and tell the user; where `budget_exhausted` says
+  `refills: false` the records were given once and do not come back),
+  `free_plan_full_today` (the account has not started: nothing was used and
+  it opens at 00:00 UTC). `get_usage`, `lookup_company`, `describe_filters`
+  and `resolve_options` always work; `get_usage` shows the plan, its limits
+  and what is left.
 - If the server answers 401 or the tools are missing, run `/mcp`, choose
   `miningdataapi` and sign in in the browser. Claude Code stores the token;
   `claude mcp logout miningdataapi` forgets it.
@@ -109,8 +113,11 @@ such a record `not_found` with that count beside the error.
    pick one. An ISIN resolves only where one is recorded; prefer the ticker.
 4. `search_<resource>` with `filters`, `sort`, `columns`, `limit`. Use
    `company_id` to scope to one company. Start with a small `limit` (10 to
-   25) and widen only when needed; a page is at most 100 rows. When you name
-   `columns`, include `source_url` so every row keeps its link.
+   25) and widen only when needed; a page is at most 100 rows, or the first
+   rows only on an account that `describe_filters` marks `first_page_only`:
+   there, narrow the filters to read other rows. When you name `columns`,
+   include `source_url` so every row keeps its link where the account
+   includes it.
 5. `get_record(resource, id)` for the full record with its detail-only
    sections (drill holes and intervals; option and warrant series; a
    financing's tranches and closings; a technical report's estimates).
@@ -166,13 +173,15 @@ the units listed by `describe_filters`; do not convert silently.
   list the ids with their links under the answer. The page shows the press
   release or filing the record was extracted from; some filings ask for a free
   sign-in to read the PDF. Never invent a URL: use `source_url` as served, and
-  say when it is null. When `locked` names `source_url` (the free sample),
-  cite the plain record id and say once that source links start at the next
-  plan; do not search the web for the filing instead.
+  say when it is null. When `locked` names `source_url` the account does not
+  include the link: cite the plain record id and say once which plan carries
+  the link; do not build the address and do not search the web for the filing
+  instead.
 
 ## Slash commands in this plugin
 
 - `/miningdataapi:screen-drills <commodity> [days]` screens recent intercepts
-  (if the account cannot run the screen, it screens the headline flow by hand).
+  (on an account that is served the first rows of a list it works from those
+  rows and says how many match).
 - `/miningdataapi:company-brief <ticker>` builds a briefing from the dossier
   and the cash position.
